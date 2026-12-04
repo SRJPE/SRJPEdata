@@ -262,7 +262,8 @@ weekly_hours_fished <- weekly_hours_fished_raw |>
   left_join(days_in_week_53) |> 
   mutate(hours_fished = case_when(week != 53 & is.na(hours_fished) ~ 168, 
                                     week == 53 & is.na(hours_fished) ~ n_days*24,
-                                   T ~ hours_fished)) # when there is missing trap data we assume 24 hours/day fished
+                                   T ~ hours_fished)) |>  # when there is missing trap data we assume 24 hours/day fished
+  select(-n_days)
 
 # Save to package
 usethis::use_data(weekly_hours_fished, overwrite = TRUE)
