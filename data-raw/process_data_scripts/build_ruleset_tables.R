@@ -48,6 +48,7 @@ years_to_exclude_rst_data_all <- exclusion_catch |>
   filter(exclude_60 == T | if_efficiency_data == F | if_low_catch == T) |>
   rowwise() |>
   mutate(
+    exclude = TRUE,
     exclusion_type = paste(
       c(
         "no efficiency data for site across all years",
@@ -61,7 +62,15 @@ years_to_exclude_rst_data_all <- exclusion_catch |>
     apply_to = "all runs"
   ) |>
   ungroup() |>
-  select(stream, site, run_year, number_weeks, exclusion_type, apply_to)
+  select(
+    stream,
+    site,
+    run_year,
+    number_weeks,
+    exclusion_type,
+    apply_to,
+    exclude
+  )
 
 # ADD spring specific row
 years_to_exclude_rst_data <- years_to_exclude_rst_data_all |>
