@@ -13,6 +13,8 @@ safe_min <- function(x) if (all(is.na(x))) NA_real_ else min(x, na.rm = T)
 ### Temp Data Pull
 #### Gage UBC
 # Data are provided by USFWS Battle/Clear team. Data were checked Sep 2026.
+# Melody Scarborough provided data for 10/1/2025 through 9/3/2026 on 11/16/2026. These were manually appended to
+# UBC_RST_ALL_Ashley_FlowWest_2026.csv
 
 battle_creek_daily_temp <- read_csv(
   here::here(
@@ -71,7 +73,33 @@ butte_creek_daily_temp <- butte_creek_temp_query |>
 
 ## Clear Creek ----------------------------------------------------------------
 ### Temp Data Pull
+# Clear_RSTTemps2026.xlsx contains updated RST logger data for both the UCC and LCC
+# gages (one sheet per gage), provided 12/2026. It covers 10/1/2025 through 10/2026,
+# which overlaps with (and extends beyond) the end of the historic csv pulls below.
+# The overlapping dates match the historic data, so the historic csv is used for dates
+# prior to the new data and the new data is used for the overlapping period and beyond.
+# helper to read a Clear_RSTTemps2026.xlsx sheet (one gage) and summarise to daily stats
+read_clear_creek_rst_temp <- function(sheet) {
+  readxl::read_excel(
+    here::here(
+      "data-raw",
+      "temperature-data",
+      "Clear_RSTTemps2026.xlsx"
+    ),
+    sheet = sheet
+  ) |>
+    dplyr::mutate(date = as_date(Date)) |>
+    dplyr::group_by(date) |>
+    dplyr::summarise(
+      mean = mean(Temp_C, na.rm = TRUE),
+      max = safe_max(Temp_C),
+      min = safe_min(Temp_C)
+    )
+}
+
 # Upper Clear Creek
+upperclear_creek_rst_temp <- read_clear_creek_rst_temp("UCC")
+
 upperclear_creek_daily_temp <- read_csv(
   here::here(
     "data-raw",
@@ -86,6 +114,8 @@ upperclear_creek_daily_temp <- read_csv(
     max = safe_max(TEMP_C),
     min = safe_min(TEMP_C)
   ) |>
+  dplyr::filter(date < min(upperclear_creek_rst_temp$date)) |>
+  dplyr::bind_rows(upperclear_creek_rst_temp) |>
   tidyr::pivot_longer(
     mean:min,
     names_to = "statistic",
@@ -101,6 +131,8 @@ upperclear_creek_daily_temp <- read_csv(
 
 
 #Lower Clear Creek
+lowerclear_creek_rst_temp <- read_clear_creek_rst_temp("LCC")
+
 lowerclear_creek_daily_temp <- read_csv(
   here::here(
     "data-raw",
@@ -116,6 +148,8 @@ lowerclear_creek_daily_temp <- read_csv(
     max = safe_max(TEMP_C),
     min = safe_min(TEMP_C)
   ) |>
+  dplyr::filter(date < min(lowerclear_creek_rst_temp$date)) |>
+  dplyr::bind_rows(lowerclear_creek_rst_temp) |>
   tidyr::pivot_longer(
     mean:min,
     names_to = "statistic",
