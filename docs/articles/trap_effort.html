@@ -33,7 +33,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">SRJPEdata</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.0</span>
       </span>
     </div>
 
@@ -335,13 +335,15 @@ data and applied rulesets to ensure erroneous data are not included.</p>
 <h3 id="summarized-by-week">Summarized by week<a class="anchor" aria-label="anchor" href="#summarized-by-week"></a>
 </h3>
 <p>We grouped hours fished data by site, subsite, week, and year and
-summarized to come up with a weekly hours fished dataset. We capped
-hours fished to 168 for each stream, assuming that a single trap could
-not run for more hours than there are in a week. Before 2005 trap data
-is not available for Knights Landing, we assume 168 hours when trap data
-is missing.</p>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 193 × 5</span></span></span>
-<span><span class="co">## <span style="color: #949494;"># Groups:   year, stream, site [140]</span></span></span>
+summarized to come up with a weekly hours fished dataset. We determined
+the number of days in a week and capped hours fished to
+<code>days_per_week*24</code> for each stream, assuming that a single
+trap could not run for more hours than there are in a week. Days per
+week is always 7 except for week 53 which differs betwen 1 and 2
+depending on the year. Before 2005 trap data is not available for
+Knights Landing, we assume 24 hours per day fished in the week.</p>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 204 × 5</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># Groups:   year, stream, site [146]</span></span></span>
 <span><span class="co">##     year stream           site            subsite        n</span></span>
 <span><span class="co">##    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;"> 1</span>  <span style="text-decoration: underline;">1</span>992 deer creek       deer creek      deer creek     6</span></span>
@@ -354,7 +356,7 @@ is missing.</p>
 <span><span class="co">## <span style="color: #BCBCBC;"> 8</span>  <span style="text-decoration: underline;">1</span>996 mill creek       mill creek      mill creek    24</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;"> 9</span>  <span style="text-decoration: underline;">1</span>996 sacramento river knights landing 8.3           40</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">10</span>  <span style="text-decoration: underline;">1</span>996 sacramento river knights landing 8.4           40</span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 183 more rows</span></span></span></code></pre>
+<span><span class="co">## <span style="color: #949494;"># ℹ 194 more rows</span></span></span></code></pre>
 <div class="section level4">
 <h4 id="qc-1">QC<a class="anchor" aria-label="anchor" href="#qc-1"></a>
 </h4>
@@ -363,9 +365,9 @@ few select stream and calendar year. Note that for the combined plots
 this is for all years of data so there are multiple datapoints for a
 given week due to multiple years being represented and multiple
 subsites.</p>
-<p><img src="trap_effort_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-9-2.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-9-3.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-9-4.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-9-5.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-9-6.png" class="r-plt" alt="" width="768"></p>
+<p><img src="trap_effort_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-10-2.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-10-3.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-10-4.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-10-5.png" class="r-plt" alt="" width="768"><img src="trap_effort_files/figure-html/unnamed-chunk-10-6.png" class="r-plt" alt="" width="768"></p>
 <p>The following plot shows all years</p>
-<p><img src="trap_effort_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="trap_effort_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 </div>
 </div>

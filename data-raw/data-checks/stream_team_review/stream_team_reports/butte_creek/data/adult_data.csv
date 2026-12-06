@@ -24,3 +24,4 @@ year,stream,count,data_type,lower_bound_estimate,upper_bound_estimate,confidence
 2023,butte creek,44,carcass_estimate,33,61,95,NA
 2024,butte creek,28,carcass_estimate,20,40,90,NA
 2025,butte creek,6861,carcass_estimate,NA,NA,NA,NA
+2026,butte creek,3514,carcass_estimate,2609,3846,95,NA

@@ -30,6 +30,7 @@ year,stream,count,data_type
 2023,battle creek,7,upstream_estimate
 2024,battle creek,30,upstream_estimate
 2025,battle creek,159,upstream_estimate
+2026,battle creek,35,upstream_estimate
 1995,clear creek,2,upstream_estimate
 1998,clear creek,47,upstream_estimate
 1999,clear creek,35,upstream_estimate
@@ -59,3 +60,4 @@ year,stream,count,data_type
 2023,clear creek,0,upstream_estimate
 2024,clear creek,6,upstream_estimate
 2025,clear creek,69,upstream_estimate
+2026,clear creek,27,upstream_estimate

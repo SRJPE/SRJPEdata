@@ -1,4 +1,26 @@
-# SRJPEdata 1.1.0                                                                                                                                                                    
+
+# SRJPEdata 2.0.0                                                                                                                                                                    
+                                                                                                                                                                                
+Updates included in this major update:  
+
+This is a major update because it includes the current run year of adult estimates (for all streams except Yuba River)
+
+Data Updates
+
+- Adds 2026 adult data to `annual_adult`
+- Adds updated temperature data provided by Battle and Clear creeks
+- Recalculates hours_fished for week 53 in `weekly_hours_fished`
+- Pulls updated RST and environmental data objects to get most recent available data
+
+Logic Updates
+
+- `rst_model_years` contains a full list of years to include and exclude for both all runs and spring run specific.
+
+Documentation Updates
+
+- No updates
+
+# SRJPEdata 1.1.0   
                                                                                                                                                                                 
 Updates included in this minor update:  
 
