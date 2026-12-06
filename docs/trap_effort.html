@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="index.html">SRJPEdata</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.0</span>
       </span>
     </div>
 
@@ -85,46 +85,10 @@
 <li>Use start time only</li>
 </ol><p>Over time locations have required different methods based on what information is available. For example, historically it was more common that a location might only have one date. However, currently all locations collect both a start and stop datetime. We have therefore adapted method 1 to use in all cases noting that historically when a start or stop date is missing we would apply method 3 and use the last stop time for a missing start date or the next start time for a missing stop date.</p>
 <p>Below is the code for each of the methods described above:</p>
-<ol style="list-style-type: decimal"><li>If the start and stop date/time of the sampling period are available, simply subtract the difference in time. There are some cases where start or stop might be missing. In those cases, we use the last stop time for a missing start date or the next start time for a missing stop date.</li>
-</ol><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># calculating hours fished when have start and stop datetime</span></span>
-<span><span class="va">hours_fished</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">{</span></span>
-<span>  <span class="va">dat</span> <span class="op">%&gt;%</span></span>
-<span>    <span class="fu">mutate</span><span class="op">(</span>trap_start_time <span class="op">=</span> <span class="fu">as_hms</span><span class="op">(</span><span class="va">trap_start_date</span><span class="op">)</span>, <span class="co"># pull out hms from date</span></span>
-<span>           trap_stop_time <span class="op">=</span> <span class="fu">as_hms</span><span class="op">(</span><span class="va">trap_stop_date</span><span class="op">)</span>, <span class="co"># pull out hms from date</span></span>
-<span>           start_datetime <span class="op">=</span> <span class="fu">ymd_hms</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu">as_date</span><span class="op">(</span><span class="va">trap_start_date</span><span class="op">)</span>, <span class="va">trap_start_time</span><span class="op">)</span><span class="op">)</span>, <span class="co"># fills in 00:00:00 for those without time originally</span></span>
-<span>           stop_datetime <span class="op">=</span> <span class="fu">ymd_hms</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu">as_date</span><span class="op">(</span><span class="va">trap_stop_date</span><span class="op">)</span>, <span class="va">trap_stop_time</span><span class="op">)</span><span class="op">)</span>,  <span class="co"># fills in 00:00:00 for those without time originally</span></span>
-<span>           start_datetime <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">start_datetime</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/stats/lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">stop_datetime</span><span class="op">)</span>, </span>
-<span>                                      <span class="cn">T</span> <span class="op">~</span> <span class="va">start_datetime</span><span class="op">)</span>, <span class="co"># assigns next stop for missing start</span></span>
-<span>           stop_datetime <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">stop_datetime</span><span class="op">)</span> <span class="op">~</span> <span class="fu">lead</span><span class="op">(</span><span class="va">start_datetime</span><span class="op">)</span>, </span>
-<span>                                     <span class="cn">T</span> <span class="op">~</span> <span class="va">stop_datetime</span><span class="op">)</span>, <span class="co"># assigns next start time for missing stop</span></span>
-<span>           hours_fished <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/difftime.html" class="external-link">difftime</a></span><span class="op">(</span><span class="va">stop_datetime</span>, <span class="va">start_datetime</span>, units <span class="op">=</span> <span class="st">"hours"</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<ol start="2" style="list-style-type: decimal"><li>If the RPMs start, RPMs end, and total revolutions are available, take the average cone RPMs and divide <code>total_revolutions</code>/average RMP/60 to get total hours fished.</li>
-</ol><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># calculating hours fished when have start and stop datetime</span></span>
-<span><span class="va">revolution_calculated_hours_fished</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">{</span></span>
-<span>  <span class="va">dat</span> <span class="op">%&gt;%</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">rpm_start</span><span class="op">)</span> <span class="op">|</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">rpm_end</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">total_revolutions</span><span class="op">)</span><span class="op">)</span> <span class="op">%&gt;%</span> </span>
-<span>    <span class="fu">mutate</span><span class="op">(</span>prior_day_rpm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">rpm_end</span><span class="op">)</span>, <span class="cn">NA</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">rpm_end</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>           sum_rpms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">prior_day_rpm</span><span class="op">)</span>, <span class="va">rpm_start</span>, <span class="va">rpm_start</span> <span class="op">+</span> <span class="va">prior_day_rpm</span><span class="op">)</span>, </span>
-<span>           cone_rpms <span class="op">=</span> <span class="va">sum_rpms</span> <span class="op">/</span> <span class="fl">2</span>,</span>
-<span>           hours_fished <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">rpm_start</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">total_revolutions</span><span class="op">/</span><span class="va">rpm_end</span><span class="op">/</span><span class="fl">60</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>                                    <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">rpm_end</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">total_revolutions</span><span class="op">/</span><span class="va">rpm_start</span><span class="op">/</span><span class="fl">60</span>, <span class="fl">2</span><span class="op">)</span>, </span>
-<span>                                    <span class="cn">TRUE</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">total_revolutions</span><span class="op">/</span><span class="va">cone_rpms</span><span class="op">/</span><span class="fl">60</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<ol start="3" style="list-style-type: decimal"><li>If only one date is available, assume that the end date is the date sampled on the following day.</li>
-</ol><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># calculating hours fished when have only date and time</span></span>
-<span><span class="va">hours_fished_one_date</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dat</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">dat</span> <span class="op">%&gt;%</span></span>
-<span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">site</span>, <span class="va">subsite</span>, <span class="va">start_datetime</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>end_datetime <span class="op">=</span> <span class="fu">lead</span><span class="op">(</span><span class="va">start_datetime</span><span class="op">)</span>,</span>
-<span>         end_datetime <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/difftime.html" class="external-link">difftime</a></span><span class="op">(</span><span class="va">end_datetime</span>, <span class="va">start_datetime</span>, units <span class="op">=</span> <span class="st">"hours"</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">120</span> <span class="op">~</span> <span class="va">start_datetime</span> <span class="op">+</span> <span class="fu">hours</span><span class="op">(</span><span class="fl">24</span><span class="op">)</span>, </span>
-<span>                                  <span class="cn">T</span> <span class="op">~</span> <span class="va">end_datetime</span><span class="op">)</span>,</span>
-<span>         hours_fished <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/difftime.html" class="external-link">difftime</a></span><span class="op">(</span><span class="va">end_datetime</span>, <span class="va">start_datetime</span>, units <span class="op">=</span> <span class="st">"hours"</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<div class="section level3">
+<ol style="list-style-type: decimal"><li><p>If the start and stop date/time of the sampling period are available, simply subtract the difference in time. There are some cases where start or stop might be missing. In those cases, we use the last stop time for a missing start date or the next start time for a missing stop date.</p></li>
+<li><p>If the RPMs start, RPMs end, and total revolutions are available, take the average cone RPMs and divide <code>total_revolutions</code>/average RMP/60 to get total hours fished.</p></li>
+<li><p>If only one date is available, assume that the end date is the date sampled on the following day.</p></li>
+</ol><div class="section level3">
 <h3 id="other-assumptions">Other Assumptions<a class="anchor" aria-label="anchor" href="#other-assumptions"></a></h3>
 <p>Based on protocols and information from monitoring programs, sampling periods are typically 24 hours, unless flows are very high in which traps are checked more frequently. Calculating hours fished based on time and date provided in data provides more specificity, however, there are typos and errors resulting in nonsensical hours fished. In these cases, we assume 24 hour sampling periods.</p>
 <ul><li>If only a date is available and no time, assume 24 hour sampling periods for each date.</li>
@@ -195,24 +159,14 @@
 <div id="combine-data" class="section level1">
 
 <p>We added rows with 0 effort for days that where there is no trapping data and applied rulesets to ensure erroneous data are not included.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">hours_fished_combined</span> <span class="op">%&gt;%</span> </span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">stream</span> <span class="op">==</span> <span class="st">"butte creek"</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">hours_fished</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">subsite</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span><span class="op">+</span> </span>
-<span>  <span class="fu">scale_color_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="va">colors_full</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>      <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Week"</span>, y <span class="op">=</span> <span class="st">"Hours Fished"</span>, </span>
-<span>       title <span class="op">=</span> <span class="st">"Hours Fished All Methods"</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
 <img src="figure/unnamed-chunk-7-1.png" alt="plot of chunk unnamed-chunk-7"><div class="figcaption">plot of chunk unnamed-chunk-7</div>
 </div>
 <div class="section level2">
 <h2 id="summarized-by-week">Summarized by week<a class="anchor" aria-label="anchor" href="#summarized-by-week"></a></h2>
-<p>We grouped hours fished data by site, subsite, week, and year and summarized to come up with a weekly hours fished dataset. We capped hours fished to 168 for each stream, assuming that a single trap could not run for more hours than there are in a week. Before 2005 trap data is not available for Knights Landing, we assume 168 hours when trap data is missing.</p>
-<pre><code><span><span class="co">## # A tibble: 193 × 5</span></span>
-<span><span class="co">## # Groups:   year, stream, site [140]</span></span>
+<p>We grouped hours fished data by site, subsite, week, and year and summarized to come up with a weekly hours fished dataset. We determined the number of days in a week and capped hours fished to <code>days_per_week*24</code> for each stream, assuming that a single trap could not run for more hours than there are in a week. Days per week is always 7 except for week 53 which differs betwen 1 and 2 depending on the year. Before 2005 trap data is not available for Knights Landing, we assume 24 hours per day fished in the week.</p>
+<pre><code><span><span class="co">## # A tibble: 204 × 5</span></span>
+<span><span class="co">## # Groups:   year, stream, site [146]</span></span>
 <span><span class="co">##     year stream           site            subsite        n</span></span>
 <span><span class="co">##    &lt;dbl&gt; &lt;chr&gt;            &lt;chr&gt;           &lt;chr&gt;      &lt;int&gt;</span></span>
 <span><span class="co">##  1  1992 deer creek       deer creek      deer creek     6</span></span>
@@ -225,31 +179,31 @@
 <span><span class="co">##  8  1996 mill creek       mill creek      mill creek    24</span></span>
 <span><span class="co">##  9  1996 sacramento river knights landing 8.3           40</span></span>
 <span><span class="co">## 10  1996 sacramento river knights landing 8.4           40</span></span>
-<span><span class="co">## # ℹ 183 more rows</span></span></code></pre>
+<span><span class="co">## # ℹ 194 more rows</span></span></code></pre>
 <div class="section level3">
 <h3 id="qc-1">QC<a class="anchor" aria-label="anchor" href="#qc-1"></a></h3>
 <p>The following plots provide visuals to show weekly hours fished for a few select stream and calendar year. Note that for the combined plots this is for all years of data so there are multiple datapoints for a given week due to multiple years being represented and multiple subsites.</p>
 <div class="float">
-<img src="figure/unnamed-chunk-9-1.png" alt="plot of chunk unnamed-chunk-9"><div class="figcaption">plot of chunk unnamed-chunk-9</div>
+<img src="figure/unnamed-chunk-10-1.png" alt="plot of chunk unnamed-chunk-10"><div class="figcaption">plot of chunk unnamed-chunk-10</div>
 </div>
 <div class="float">
-<img src="figure/unnamed-chunk-9-2.png" alt="plot of chunk unnamed-chunk-9"><div class="figcaption">plot of chunk unnamed-chunk-9</div>
+<img src="figure/unnamed-chunk-10-2.png" alt="plot of chunk unnamed-chunk-10"><div class="figcaption">plot of chunk unnamed-chunk-10</div>
 </div>
 <div class="float">
-<img src="figure/unnamed-chunk-9-3.png" alt="plot of chunk unnamed-chunk-9"><div class="figcaption">plot of chunk unnamed-chunk-9</div>
+<img src="figure/unnamed-chunk-10-3.png" alt="plot of chunk unnamed-chunk-10"><div class="figcaption">plot of chunk unnamed-chunk-10</div>
 </div>
 <div class="float">
-<img src="figure/unnamed-chunk-9-4.png" alt="plot of chunk unnamed-chunk-9"><div class="figcaption">plot of chunk unnamed-chunk-9</div>
+<img src="figure/unnamed-chunk-10-4.png" alt="plot of chunk unnamed-chunk-10"><div class="figcaption">plot of chunk unnamed-chunk-10</div>
 </div>
 <div class="float">
-<img src="figure/unnamed-chunk-9-5.png" alt="plot of chunk unnamed-chunk-9"><div class="figcaption">plot of chunk unnamed-chunk-9</div>
+<img src="figure/unnamed-chunk-10-5.png" alt="plot of chunk unnamed-chunk-10"><div class="figcaption">plot of chunk unnamed-chunk-10</div>
 </div>
 <div class="float">
-<img src="figure/unnamed-chunk-9-6.png" alt="plot of chunk unnamed-chunk-9"><div class="figcaption">plot of chunk unnamed-chunk-9</div>
+<img src="figure/unnamed-chunk-10-6.png" alt="plot of chunk unnamed-chunk-10"><div class="figcaption">plot of chunk unnamed-chunk-10</div>
 </div>
 <p>The following plot shows all years</p>
 <div class="float">
-<img src="figure/unnamed-chunk-10-1.png" alt="plot of chunk unnamed-chunk-10"><div class="figcaption">plot of chunk unnamed-chunk-10</div>
+<img src="figure/unnamed-chunk-11-1.png" alt="plot of chunk unnamed-chunk-11"><div class="figcaption">plot of chunk unnamed-chunk-11</div>
 </div>
 </div>
 </div>

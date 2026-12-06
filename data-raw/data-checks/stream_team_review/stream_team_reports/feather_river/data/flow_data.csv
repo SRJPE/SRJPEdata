@@ -14030,15 +14030,87 @@ week,year,stream,gage_number,gage_agency,site_group,parameter,statistic,value
 40,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
 40,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
 40,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
-40,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,683
-40,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,681.4479166666666
-40,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,680
+40,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,787
+40,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,678.791682330827
+40,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,655
 41,2026,feather river,FSB,CDEC,lower feather river,flow,max,6634
-41,2026,feather river,FSB,CDEC,lower feather river,flow,mean,6128.910869565218
-41,2026,feather river,FSB,CDEC,lower feather river,flow,min,5706
+41,2026,feather river,FSB,CDEC,lower feather river,flow,mean,5014.776915113872
+41,2026,feather river,FSB,CDEC,lower feather river,flow,min,3740
 41,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
 41,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
 41,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
-41,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,NA
-41,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,NA
-41,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,NA
+41,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,670
+41,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,667.6130952380952
+41,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,657
+42,2026,feather river,FSB,CDEC,lower feather river,flow,max,3725
+42,2026,feather river,FSB,CDEC,lower feather river,flow,mean,3463.821428571428
+42,2026,feather river,FSB,CDEC,lower feather river,flow,min,2867
+42,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
+42,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
+42,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
+42,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,751
+42,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,708.485857262838
+42,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,655
+43,2026,feather river,FSB,CDEC,lower feather river,flow,max,2881
+43,2026,feather river,FSB,CDEC,lower feather river,flow,mean,2351.101190476191
+43,2026,feather river,FSB,CDEC,lower feather river,flow,min,1808
+43,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
+43,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
+43,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
+43,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,682
+43,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,680.6069235588973
+43,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,679
+44,2026,feather river,FSB,CDEC,lower feather river,flow,max,1820
+44,2026,feather river,FSB,CDEC,lower feather river,flow,mean,1749.3367871259177
+44,2026,feather river,FSB,CDEC,lower feather river,flow,min,1677
+44,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
+44,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
+44,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
+44,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,693
+44,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,680.977096273292
+44,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,679
+45,2026,feather river,FSB,CDEC,lower feather river,flow,max,1701
+45,2026,feather river,FSB,CDEC,lower feather river,flow,mean,1647.1130952380954
+45,2026,feather river,FSB,CDEC,lower feather river,flow,min,1618
+45,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
+45,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
+45,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
+45,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,704
+45,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,682.221520390071
+45,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,679
+46,2026,feather river,FSB,CDEC,lower feather river,flow,max,2267
+46,2026,feather river,FSB,CDEC,lower feather river,flow,mean,1823.7023809523812
+46,2026,feather river,FSB,CDEC,lower feather river,flow,min,1606
+46,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
+46,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
+46,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
+46,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,760
+46,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,680.906862745098
+46,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,655
+47,2026,feather river,FSB,CDEC,lower feather river,flow,max,2814
+47,2026,feather river,FSB,CDEC,lower feather river,flow,mean,2248.517857142857
+47,2026,feather river,FSB,CDEC,lower feather river,flow,min,1796
+47,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
+47,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
+47,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
+47,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,681
+47,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,656.71875
+47,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,654
+48,2026,feather river,FSB,CDEC,lower feather river,flow,max,2115
+48,2026,feather river,FSB,CDEC,lower feather river,flow,mean,1761.9743788819874
+48,2026,feather river,FSB,CDEC,lower feather river,flow,min,1689
+48,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
+48,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
+48,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
+48,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,668
+48,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,663.9739583333334
+48,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,654
+49,2026,feather river,FSB,CDEC,lower feather river,flow,max,2203
+49,2026,feather river,FSB,CDEC,lower feather river,flow,mean,2131.7351190476193
+49,2026,feather river,FSB,CDEC,lower feather river,flow,min,2090
+49,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,max,NA
+49,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,mean,NA
+49,2026,feather river,"11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",USGS/CDEC/DWR,upper feather hfc,flow,min,NA
+49,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,max,NA
+49,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,mean,NA
+49,2026,feather river,11406999/TFB + 11406930/ORF,USGS/CDEC,upper feather lfc,flow,min,NA

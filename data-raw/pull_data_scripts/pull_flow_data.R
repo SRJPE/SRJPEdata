@@ -8,14 +8,22 @@
 # cache_flow_data.R because dataRetrieval::read_waterdata_continuous() only allows 3 years of
 # data per request. Here we only pull the most recent two years (which fits within that limit),
 # summarize to daily mean/min/max, and bind it with the cached historical record below.
-recent_flow_start_date <- Sys.Date() - lubridate::years(2)
+recent_flow_start_date <- Sys.Date() - lubridate::years(3)
 recent_flow_end_date <- Sys.Date()
 
 # Pull the most recent continuous flow record for one gage and summarize to daily mean/min/max.
-pull_recent_continuous_flow_stats <- function(gage_number, stream, site_group = NA_character_) {
+pull_recent_continuous_flow_stats <- function(
+  gage_number,
+  stream,
+  site_group = NA_character_
+) {
   message(
-    "Pulling continuous flow for USGS-", gage_number, ": ",
-    recent_flow_start_date, " to ", recent_flow_end_date
+    "Pulling continuous flow for USGS-",
+    gage_number,
+    ": ",
+    recent_flow_start_date,
+    " to ",
+    recent_flow_end_date
   )
 
   continuous_query <- dataRetrieval::read_waterdata_continuous(
@@ -36,7 +44,11 @@ pull_recent_continuous_flow_stats <- function(gage_number, stream, site_group = 
       max = ifelse(all(is.na(value)), NA_real_, max(value, na.rm = TRUE)),
       .groups = "drop"
     ) |>
-    tidyr::pivot_longer(c(mean, min, max), names_to = "statistic", values_to = "value") |>
+    tidyr::pivot_longer(
+      c(mean, min, max),
+      names_to = "statistic",
+      values_to = "value"
+    ) |>
     dplyr::mutate(
       stream = stream,
       site_group = site_group,
@@ -103,13 +115,16 @@ deer_creek_daily_flows <- pull_recent_continuous_flow_stats(
 # Pull a Feather River gage's USGS daily mean flow, optionally stitched together with a CDEC
 # series. CDEC generally has a shorter period of record but better recent coverage, and can
 # report min/max (not just mean) depending on the sensor's duration code.
-build_feather_gage_flow <- function(usgs_id, gage_number,
-                                     usgs_min_date = NULL,
-                                     usgs_cutoff_date = NULL,
-                                     cdec_station = NULL,
-                                     cdec_dur_code = NULL,
-                                     cdec_sensor_num = NULL,
-                                     cdec_start_date = NULL) {
+build_feather_gage_flow <- function(
+  usgs_id,
+  gage_number,
+  usgs_min_date = NULL,
+  usgs_cutoff_date = NULL,
+  cdec_station = NULL,
+  cdec_dur_code = NULL,
+  cdec_sensor_num = NULL,
+  cdec_start_date = NULL
+) {
   usgs_daily_mean <- dataRetrieval::read_waterdata_daily(usgs_id, "00060") |>
     dplyr::select(time, value) |>
     dplyr::as_tibble() |>
@@ -122,11 +137,19 @@ build_feather_gage_flow <- function(usgs_id, gage_number,
     ) |>
     dplyr::select(-geometry)
 
-  if (!is.null(usgs_min_date)) usgs_daily_mean <- dplyr::filter(usgs_daily_mean, date >= usgs_min_date)
-  if (!is.null(usgs_cutoff_date)) usgs_daily_mean <- dplyr::filter(usgs_daily_mean, date < usgs_cutoff_date)
+  if (!is.null(usgs_min_date)) {
+    usgs_daily_mean <- dplyr::filter(usgs_daily_mean, date >= usgs_min_date)
+  }
+  if (!is.null(usgs_cutoff_date)) {
+    usgs_daily_mean <- dplyr::filter(usgs_daily_mean, date < usgs_cutoff_date)
+  }
 
   if (is.null(cdec_station)) {
-    return(usgs_daily_mean |> dplyr::mutate(parameter = "flow") |> dplyr::filter(!is.na(date)))
+    return(
+      usgs_daily_mean |>
+        dplyr::mutate(parameter = "flow") |>
+        dplyr::filter(!is.na(date))
+    )
   }
 
   cdec_daily_stats <- CDECRetrieve::cdec_query(
@@ -137,7 +160,11 @@ build_feather_gage_flow <- function(usgs_id, gage_number,
   ) |>
     dplyr::select(-c(agency_cd, location_id, parameter_cd)) |>
     dplyr::rename(date = datetime, value = parameter_value) |>
-    dplyr::mutate(gage_agency = "CDEC", gage_number = cdec_station, date = as.Date(date)) |>
+    dplyr::mutate(
+      gage_agency = "CDEC",
+      gage_number = cdec_station,
+      date = as.Date(date)
+    ) |>
     dplyr::group_by(date, gage_agency, gage_number) |>
     dplyr::summarise(
       mean = ifelse(all(is.na(value)), NA_real_, mean(value, na.rm = TRUE)),
@@ -145,7 +172,11 @@ build_feather_gage_flow <- function(usgs_id, gage_number,
       max = ifelse(all(is.na(value)), NA_real_, max(value, na.rm = TRUE)),
       .groups = "drop"
     ) |>
-    tidyr::pivot_longer(c(mean, min, max), names_to = "statistic", values_to = "value")
+    tidyr::pivot_longer(
+      c(mean, min, max),
+      names_to = "statistic",
+      values_to = "value"
+    )
 
   dplyr::bind_rows(usgs_daily_mean, cdec_daily_stats) |>
     dplyr::mutate(parameter = "flow") |>
@@ -155,18 +186,25 @@ build_feather_gage_flow <- function(usgs_id, gage_number,
 ### ORF ----------------------------
 # As of 08/28/26 there is not a lag in the CDEC data.
 feather_orf_usgs_cdec <- build_feather_gage_flow(
-  "USGS-11406930", "USGS-11406930",
+  "USGS-11406930",
+  "USGS-11406930",
   usgs_cutoff_date = "2019-12-26",
-  cdec_station = "ORF", cdec_dur_code = "E", cdec_sensor_num = "20",
+  cdec_station = "ORF",
+  cdec_dur_code = "E",
+  cdec_sensor_num = "20",
   cdec_start_date = "2019-12-25" # earliest available as of 8/28/26
 )
 
 ### TFB ----------------------
 # As of 08/28/26 it appears that there is a lag in the CDEC data. Data posted through 8/22
 feather_tfb_usgs_cdec <- build_feather_gage_flow(
-  "USGS-11406999", "USGS-11406999",
-  usgs_min_date = "1988-01-01", usgs_cutoff_date = "2021-08-30",
-  cdec_station = "TFB", cdec_dur_code = "H", cdec_sensor_num = "20",
+  "USGS-11406999",
+  "USGS-11406999",
+  usgs_min_date = "1988-01-01",
+  usgs_cutoff_date = "2021-08-30",
+  cdec_station = "TFB",
+  cdec_dur_code = "H",
+  cdec_sensor_num = "20",
   cdec_start_date = "2021-08-30" # earliest the data is available
 )
 
@@ -174,7 +212,8 @@ feather_tfb_usgs_cdec <- build_feather_gage_flow(
 # Only the daily mean is available on USGS and there is no CDEC series for this gage.
 # This gage stops 2025-09-30
 feather_tao_usgs <- build_feather_gage_flow(
-  "USGS-11406920", "USGS-11406920",
+  "USGS-11406920",
+  "USGS-11406920",
   usgs_min_date = "1988-01-01"
 )
 
@@ -184,22 +223,36 @@ feather_tao_usgs <- build_feather_gage_flow(
 # used to fill the gap after the USGS record ends, never to override USGS values.
 # See data-raw/analysis/feather-flow-tao-gap-fill-exploration.Rmd for validation
 # (96.5% exact agreement with USGS on the ~21k overlapping days).
-feather_tao_db_path <- here::here("data-raw", "TEMP_data", "Feather River Flows Database.accdb")
+feather_tao_db_path <- here::here(
+  "data-raw",
+  "TEMP_data",
+  "Feather River Flows Database.accdb"
+)
 
 feather_tao_db_raw <- system2(
   "mdb-export",
-  args = c("-T", shQuote("%Y-%m-%d %H:%M:%S"), shQuote(feather_tao_db_path), shQuote("Flow Data")),
+  args = c(
+    "-T",
+    shQuote("%Y-%m-%d %H:%M:%S"),
+    shQuote(feather_tao_db_path),
+    shQuote("Flow Data")
+  ),
   stdout = TRUE
 )
 
-feather_tao_db <- readr::read_csv(I(paste(feather_tao_db_raw, collapse = "\n")), show_col_types = FALSE) |>
+feather_tao_db <- readr::read_csv(
+  I(paste(feather_tao_db_raw, collapse = "\n")),
+  show_col_types = FALSE
+) |>
   dplyr::filter(`Gauge/Station ID` == 3, !is.na(`Flow (CFS)`)) |>
   dplyr::transmute(date = as.Date(Date), value = `Flow (CFS)`) |>
-  dplyr::filter(date > max(feather_tao_usgs$date)) |> 
-  dplyr::mutate(gage_agency = "DWR", 
-                gage_number = "DWR flow database, TAO gauge",
-                parameter = "flow",
-                statistic = "mean")
+  dplyr::filter(date > max(feather_tao_usgs$date)) |>
+  dplyr::mutate(
+    gage_agency = "DWR",
+    gage_number = "DWR flow database, TAO gauge",
+    parameter = "flow",
+    statistic = "mean"
+  )
 
 feather_tao <- dplyr::bind_rows(feather_tao_usgs, feather_tao_db)
 
@@ -209,18 +262,20 @@ feather_hfc <- feather_orf_usgs_cdec |>
   dplyr::full_join(
     feather_tfb_usgs_cdec |>
       dplyr::select(date, statistic, parameter, tfb = value)
-  ) |> 
+  ) |>
   dplyr::full_join(
     feather_tao |>
       dplyr::select(date, statistic, parameter, tao = value)
   ) |>
-  dplyr::mutate(value = orf + tfb + tao,
-                date = as.Date(date),
-                stream = "feather river",
-                site_group = "upper feather hfc",
-                gage_agency = "USGS/CDEC/DWR",
-                gage_number = "11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",
-                parameter = "flow") |> 
+  dplyr::mutate(
+    value = orf + tfb + tao,
+    date = as.Date(date),
+    stream = "feather river",
+    site_group = "upper feather hfc",
+    gage_agency = "USGS/CDEC/DWR",
+    gage_number = "11406999/TFB + 11406930/ORF + 11406920/TAO (USGS, DWR db after cutoff)",
+    parameter = "flow"
+  ) |>
   dplyr::select(-c(tfb, orf, tao))
 
 # Feather Low Flow Channel
@@ -382,10 +437,20 @@ recent_flow_daily <- data.table::rbindlist(
 # Bind the freshly pulled continuous data (most recent two years) with the full historical
 # record cached by cache_flow_data.R. The two windows can overlap as time passes since the
 # cache is a static snapshot, so duplicates are removed here, keeping the freshly pulled value.
-flow_data_cached <- readRDS("data-raw/pull_data_scripts/cached_data/flow_data_cached.rds")
+flow_data_cached <- readRDS(
+  "data-raw/pull_data_scripts/cached_data/flow_data_cached.rds"
+) |>
+  filter(date < recent_flow_start_date)
 
 flow_daily <- dplyr::bind_rows(recent_flow_daily, flow_data_cached) |>
-  dplyr::distinct(date, stream, site_group, parameter, statistic, .keep_all = TRUE)
+  dplyr::distinct(
+    date,
+    stream,
+    site_group,
+    parameter,
+    statistic,
+    .keep_all = TRUE
+  )
 
 # Check to make sure there are no duplicates because the reshaping with result in values of 0 and 1 if duplicates exist which is a major issue.
 find_duplicates <- flow_daily |>
@@ -411,20 +476,20 @@ reshaped_flow <- data.table::dcast(
 
 # Group by week and year, and perform the summarization
 updated_flow_data <- reshaped_flow[,
-                                            .(
-                                              max = max(max, na.rm = TRUE),
-                                              mean = mean(mean, na.rm = TRUE),
-                                              min = min(min, na.rm = TRUE)
-                                            ),
-                                            by = .(
-                                              week = lubridate::week(date),
-                                              year = lubridate::year(date),
-                                              stream,
-                                              gage_number,
-                                              gage_agency,
-                                              site_group,
-                                              parameter
-                                            )
+  .(
+    max = max(max, na.rm = TRUE),
+    mean = mean(mean, na.rm = TRUE),
+    min = min(min, na.rm = TRUE)
+  ),
+  by = .(
+    week = lubridate::week(date),
+    year = lubridate::year(date),
+    stream,
+    gage_number,
+    gage_agency,
+    site_group,
+    parameter
+  )
 ]
 
 # Display the final result

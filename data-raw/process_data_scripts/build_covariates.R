@@ -359,8 +359,8 @@ rs_keswick_monthly <- rs_keswick_monthly_raw |>
     year = year(date),
     value = parameter_value,
     name = "rs_keswick_monthly",
-    water_year = NA,
     month = month(date),
+    water_year = ifelse(month %in% 10:12, year + 1, year),
     stream = NA
   ) |>
   filter(month %in% c(12, 1, 2, 3)) |>
@@ -375,7 +375,7 @@ rs_shasta_monthly_raw <- dataRetrieval::readNWISdv(
   statCd = 32400,
   parameterCd = "00054",
   startDate = "1950-01-01",
-  endDate = "2025-01-01"
+  endDate = "2026-12-01"
 )
 
 rs_shasta_monthly <- rs_shasta_monthly_raw |>
@@ -384,8 +384,8 @@ rs_shasta_monthly <- rs_shasta_monthly_raw |>
     year = year(date),
     value = X_00054_32400,
     name = "rs_shasta_monthly",
-    water_year = NA,
     month = month(date),
+    water_year = ifelse(month %in% 10:12, year + 1, year),
     stream = NA
   ) |>
   group_by(month, name, year, water_year, stream) |>
@@ -398,8 +398,13 @@ rs_shasta_monthly <- rs_shasta_monthly_raw |>
 # by site_group; other streams summarized by stream.
 peak_flow_monthly <- flow_daily |>
   filter(statistic == "mean", stream == "sacramento river") |>
-  mutate(month = month(date), year = year(date), name = "monthly_max_flow") |>
-  group_by(stream, site_group, month, year, name) |>
+  mutate(
+    month = month(date),
+    year = year(date),
+    water_year = ifelse(month %in% 10:12, year + 1, year),
+    name = "monthly_max_flow"
+  ) |>
+  group_by(stream, site_group, month, year, water_year, name) |>
   summarize(value = max(value, na.rm = TRUE)) |>
   bind_rows(
     flow_daily |>
@@ -407,9 +412,10 @@ peak_flow_monthly <- flow_daily |>
       mutate(
         month = month(date),
         year = year(date),
+        water_year = ifelse(month %in% 10:12, year + 1, year),
         name = "monthly_max_flow"
       ) |>
-      group_by(stream, month, year, name) |>
+      group_by(stream, month, year, water_year, name) |>
       summarize(value = max(value, na.rm = TRUE))
   )
 
@@ -538,10 +544,6 @@ flow_water_year_type <- water_year_types |>
 # =============================================================================
 # Combine and save
 forecast_covariates <- bind_rows(
-  si_min_flow,
-  si_max_flow,
-  si_max_temp,
-  above_13,
   rs_keswick_monthly,
   rs_shasta_monthly,
   flow_water_year_type,

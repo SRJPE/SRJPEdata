@@ -13,17 +13,46 @@ standard_release <- read_csv("data-raw/helper-tables/standard_release.csv")
 # QC fix. Battle/Clear provided a number of efficiency trials that are not valid due to being incomplete or an error with the equipment
 # Chelsey Hand provided these via email to Ashley Vizek 9/18/2026. The QC was at the weekly level and Ashley manually traced these to individual
 # release trials. Ideally these will be fixed in the EDI data.
-trials_to_remove <- c("BAT102", "BAT111", "BAT114", "BAT140",
-                      "BAT156", "BAT157", "BAT159", "BAT158", 
-                      "BAT221", "BAT340", "BAT368", "CLR227",
-                      "CLR228", "CLR229", "CLR255", "CLR369")
+trials_to_remove <- c(
+  "BAT102",
+  "BAT111",
+  "BAT114",
+  "BAT140",
+  "BAT156",
+  "BAT157",
+  "BAT159",
+  "BAT158",
+  "BAT221",
+  "BAT340",
+  "BAT368",
+  "CLR227",
+  "CLR228",
+  "CLR229",
+  "CLR255",
+  "CLR369"
+)
 
 # rst_trap ----------------------------------------------------------------
 
 # processing code to assign the trap_visit_time_start for data from datatackle
 rst_trap_query_pilot_processed <- rst_trap_query_pilot |>
-  filter(trap_visit_time_end > as_date("2023-09-01")) |> # removes the entries from Jan 2023 (those go in previous season)
-  filter(stream %in% c("mill creek", "deer creek")) |> # TODO Mill and Deer are the only streams on production for DataTackle. Add other streams when needed.
+  mutate(
+    remove = case_when(
+      stream %in%
+        c("mill creek", "deer creek") &
+        trap_visit_time_end <= as_date("2023-09-01") ~ "remove",
+      stream %in%
+        c("feather river", "yuba river") &
+        (trap_visit_time_end < as_date("2026-10-20") |
+          trap_visit_time_restart < as_date("2026-10-20")) ~ "remove",
+      T ~ "keep"
+    )
+  ) |> # remove entries that are from before the traps moved to production, TODO discuss with Jordan
+  filter(remove == "keep") |>
+  select(-remove) |>
+  filter(
+    stream %in% c("mill creek", "deer creek", "feather river", "yuba river")
+  ) |> # TODO Mill, Deer, Feather, Yuba are the only streams on production for DataTackle. Add other streams when needed.
   arrange(trap_name, trap_visit_time_end) |>
   mutate(
     trap_visit_time_restart = case_when(
@@ -35,9 +64,11 @@ rst_trap_query_pilot_processed <- rst_trap_query_pilot |>
     trap_visit_time_start = case_when(
       is.na(trap_visit_time_start) ~ as_date(trap_visit_time_end) - 1,
       # the first day will be NA
-      as_date(trap_visit_time_end) - as_date(trap_visit_time_start) > 7 ~ as_date(trap_visit_time_end) - 1,
+      as_date(trap_visit_time_end) - as_date(trap_visit_time_start) >
+        7 ~ as_date(trap_visit_time_end) - 1,
       # assuming trap was stopped and we just don't have that data
-      as_date(trap_visit_time_end) - as_date(trap_visit_time_start) < 0 ~ as_date(trap_visit_time_end) - 1,
+      as_date(trap_visit_time_end) - as_date(trap_visit_time_start) <
+        0 ~ as_date(trap_visit_time_end) - 1,
       # this is the first day for mill
       T ~ trap_visit_time_start
     ),
@@ -70,21 +101,47 @@ rst_trap_query_pilot_processed <- rst_trap_query_pilot |>
     debris_volume
   )
 
-rst_trap <- bind_rows(rst_trap, rst_trap_query_pilot_processed, edi_trap) |> 
-  mutate(subsite = ifelse(is.na(subsite), site, subsite),
-         site_group = ifelse(is.na(site_group), site, site_group)) |> 
-  mutate(flag = case_when(trap_start_date < as_date("2022-10-17") & trap_start_date > as_date("2009-8-19") & site == "hallwood" ~ "remove",
-                            T ~ "keep")) |> 
-  filter(flag == "keep") |> 
+rst_trap <- bind_rows(rst_trap, rst_trap_query_pilot_processed, edi_trap) |>
+  mutate(
+    subsite = ifelse(is.na(subsite), site, subsite),
+    site_group = ifelse(is.na(site_group), site, site_group)
+  ) |>
+  mutate(
+    flag = case_when(
+      trap_start_date < as_date("2022-10-17") &
+        trap_start_date > as_date("2009-8-19") &
+        site == "hallwood" ~ "remove",
+      T ~ "keep"
+    )
+  ) |>
+  filter(flag == "keep") |>
   select(-flag)
 
 # rst_catch ---------------------------------------------------------------
+rst_catch_query_pilot_processed <- rst_catch_query_pilot |>
+  mutate(
+    remove = case_when(
+      stream %in%
+        c("mill creek", "deer creek") &
+        date <= as_date("2023-09-01") ~ "remove",
+      stream %in%
+        c("feather river", "yuba river") &
+        date < as_date("2026-10-20") ~ "remove",
+      T ~ "keep"
+    )
+  ) |> # remove entries that are from before the traps moved to production, TODO discuss with Jordan
+  filter(remove == "keep") |>
+  select(-remove)
 
 # Bind rows
-rst_catch_prep <- bind_rows(rst_catch, 
-                            rst_catch_query_pilot |> 
-                              filter(stream %in% c("mill creek", "deer creek")), # TODO Mill and Deer are the only streams on production for DataTackle. Add other streams when needed.
-                            edi_catch)
+rst_catch_prep <- bind_rows(
+  rst_catch,
+  rst_catch_query_pilot_processed |>
+    filter(
+      stream %in% c("mill creek", "deer creek", "feather river", "yuba river")
+    ), # TODO Mill, Deer, Feather, Yuba are the only streams on production for DataTackle. Add other streams when needed.
+  edi_catch
+)
 
 # special processing for butte creek
 # find dates where the rst is fishing to use as a filter
@@ -98,13 +155,16 @@ okie_rst <- rst_catch_prep |>
 # it with trap data. This is important for ensuring hours fished is accurate and count = 0 instead of NA
 catch_dates <- rst_trap |>
   filter(
-    visit_type %in% c("continue trapping", "end trapping", "not recorded") |
+    visit_type %in%
+      c("continue trapping", "end trapping", "not recorded") |
       is.na(visit_type)
-  )  |>
-  mutate(date = case_when(
-    is.na(trap_stop_date) ~ as_date(trap_start_date),
-    T ~ as_date(trap_stop_date)
-  )) |>
+  ) |>
+  mutate(
+    date = case_when(
+      is.na(trap_stop_date) ~ as_date(trap_start_date),
+      T ~ as_date(trap_stop_date)
+    )
+  ) |>
   distinct(date, stream, site, subsite)
 
 rst_catch <- full_join(catch_dates, rst_catch_prep) |>
@@ -124,12 +184,21 @@ rst_catch <- full_join(catch_dates, rst_catch_prep) |>
       # we made the decision to include these historical ones as halwood
       T ~ subsite
     ),
-    site_group = case_when(!stream %in% c("feather river", "sacramento river") ~ stream,
-                           site == "knights landing" ~ "knights landing",
-                           site == "tisdale" ~ "tisdale",
-                           site %in% c("eye riffle", "steep riffle", "gateway riffle") ~ "upper feather lfc",
-                           site %in% c("live oak", "herringer riffle", "sunset pumps", "shawn's beach") ~ "upper feather hfc",
-                           T ~ stream),
+    site_group = case_when(
+      !stream %in% c("feather river", "sacramento river") ~ stream,
+      site == "knights landing" ~ "knights landing",
+      site == "tisdale" ~ "tisdale",
+      site %in%
+        c("eye riffle", "steep riffle", "gateway riffle") ~ "upper feather lfc",
+      site %in%
+        c(
+          "live oak",
+          "herringer riffle",
+          "sunset pumps",
+          "shawn's beach"
+        ) ~ "upper feather hfc",
+      T ~ stream
+    ),
     species = case_when(
       species %in% c("chinook", "chinook salmon") ~ "chinook salmon",
       is.na(species) ~ "chinook salmon",
@@ -149,52 +218,92 @@ rst_catch <- full_join(catch_dates, rst_catch_prep) |>
     # filter for only chinook
     life_stage != "adult",
     # remove the adult fish (mostly on Butte)
-    butte_fyke_filter != "fyke only",!is.na(stream),
+    butte_fyke_filter != "fyke only",
+    !is.na(stream),
     !site %in% c("shawn's beach", "powerhouse"), # remove this feather river and battle creek site that is not used
     !is.na(date) # there are currently (12/19) 3 NA dates from battle/clear with count 0, believe this is an issue with trap data rather than catch
-  ) |>  
+  ) |>
   select(-c(butte_fyke_filter))
 
 # release -----------------------------------------------------------------
+release_query_pilot_processed <- release_query_pilot |>
+  mutate(
+    remove = case_when(
+      stream %in%
+        c("mill creek", "deer creek") &
+        date_released <= as_date("2023-09-01") ~ "remove",
+      stream %in%
+        c("feather river", "yuba river") &
+        date_released < as_date("2026-10-20") ~ "remove",
+      T ~ "keep"
+    )
+  ) |> # remove entries that are from before the traps moved to production, TODO discuss with Jordan
+  filter(remove == "keep") |>
+  select(-remove)
 
-release <- bind_rows(release_db,
-                     release_query_pilot |>
-                       mutate(release_id = as.character(release_id)) |> 
-                       filter(stream %in% c("mill creek", "deer creek")), # TODO Mill and Deer are the only streams on production for DataTackle. Add other streams when needed.
-                     edi_release)  |>
-  filter(!is.na(number_released)) |>  # there should not be any NAs
+release <- bind_rows(
+  release_db,
+  release_query_pilot_processed |>
+    mutate(release_id = as.character(release_id)) |>
+    filter(
+      stream %in% c("mill creek", "deer creek", "feather river", "yuba river")
+    ), # TODO Mill, Deer, Feather, Yuba are the only streams on production for DataTackle. Add other streams when needed.
+  edi_release
+) |>
+  filter(!is.na(number_released)) |> # there should not be any NAs
   left_join(
     standard_release |>
       filter(!is.na(median_fork_length_released)) |>
       select(site, release_id, median_fork_length_released) |>
       distinct()
-  ) |>  # try to fill in any missing fork length information
-  left_join(standard_release |>
-              select(site, release_id, origin_released) |>
-              rename(origin = origin_released) |> 
-              distinct()) |>  # try to fill in any missing origin information
+  ) |> # try to fill in any missing fork length information
+  left_join(
+    standard_release |>
+      select(site, release_id, origin_released) |>
+      rename(origin = origin_released) |>
+      distinct()
+  ) |> # try to fill in any missing origin information
   # QC fix. These are from 2026 data review. See description above.
-  mutate(number_released = case_when(release_id == "CLR409" ~ 404,
-                                     release_id == "CLR703" ~ 532,
-                                     release_id == "CLR723" ~ 411,
-                                     T ~ number_released)) |> 
+  mutate(
+    number_released = case_when(
+      release_id == "CLR409" ~ 404,
+      release_id == "CLR703" ~ 532,
+      release_id == "CLR723" ~ 411,
+      T ~ number_released
+    )
+  ) |>
   filter(!release_id %in% trials_to_remove)
-                      
+
 
 # recaptures --------------------------------------------------------------
+recaptures_query_pilot_processed <- recaptures_query_pilot |>
+  mutate(
+    remove = case_when(
+      stream %in%
+        c("mill creek", "deer creek") &
+        date <= as_date("2023-09-01") ~ "remove",
+      stream %in%
+        c("feather river", "yuba river") &
+        date < as_date("2026-10-20") ~ "remove",
+      T ~ "keep"
+    )
+  ) |> # remove entries that are from before the traps moved to production, TODO discuss with Jordan
+  filter(remove == "keep") |>
+  select(-remove)
 
 recaptures <- bind_rows(
   recaptures_db,
   recaptures_query_pilot |>
-    mutate(release_id = as.character(release_id)) |> 
-    filter(stream %in% c("mill creek", "deer creek")), # TODO Mill and Deer are the only streams on production for DataTackle. Add other streams when needed.
+    mutate(release_id = as.character(release_id)) |>
+    filter(
+      stream %in% c("mill creek", "deer creek", "feather river", "yuba river")
+    ), # TODO Mill, Deer, Feather, Yuba are the only streams on production for DataTackle. Add other streams when needed.
   edi_recapture
-) |> 
-    filter(!release_id %in% trials_to_remove)
+) |>
+  filter(!release_id %in% trials_to_remove)
 
 ## SAVE TO DATA PACKAGE ---
 usethis::use_data(rst_catch, overwrite = TRUE)
 usethis::use_data(rst_trap, overwrite = TRUE)
 usethis::use_data(release, overwrite = TRUE)
 usethis::use_data(recaptures, overwrite = TRUE)
-
