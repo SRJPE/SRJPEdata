@@ -84,6 +84,7 @@ rst_trap_query_pilot_processed <- rst_trap_query_pilot |>
   select(
     stream,
     site,
+    site_group,
     subsite,
     trap_start_date,
     trap_stop_date,

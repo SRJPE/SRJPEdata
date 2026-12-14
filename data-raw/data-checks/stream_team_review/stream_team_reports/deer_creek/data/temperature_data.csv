@@ -4465,5 +4465,8 @@ week,year,stream,gage_number,gage_agency,site_group,parameter,statistic,value
 48,2026,deer creek,DCV,CDEC,deer creek,temperature,mean,9.61276455026455
 48,2026,deer creek,DCV,CDEC,deer creek,temperature,min,8.499999999999998
 49,2026,deer creek,DCV,CDEC,deer creek,temperature,max,9.166666666666666
-49,2026,deer creek,DCV,CDEC,deer creek,temperature,mean,8.59672619047619
-49,2026,deer creek,DCV,CDEC,deer creek,temperature,min,8.277777777777779
+49,2026,deer creek,DCV,CDEC,deer creek,temperature,mean,7.155092592592593
+49,2026,deer creek,DCV,CDEC,deer creek,temperature,min,5.777777777777777
+50,2026,deer creek,DCV,CDEC,deer creek,temperature,max,6.722222222222223
+50,2026,deer creek,DCV,CDEC,deer creek,temperature,mean,5.794907407407408
+50,2026,deer creek,DCV,CDEC,deer creek,temperature,min,4.944444444444444

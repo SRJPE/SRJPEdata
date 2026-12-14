@@ -4473,5 +4473,8 @@ week,year,stream,gage_number,gage_agency,site_group,parameter,statistic,value
 48,2026,butte creek,11390000,USGS,butte creek,temperature,mean,9.321428571428571
 48,2026,butte creek,11390000,USGS,butte creek,temperature,min,7.8
 49,2026,butte creek,11390000,USGS,butte creek,temperature,max,9.3
-49,2026,butte creek,11390000,USGS,butte creek,temperature,mean,8.7
-49,2026,butte creek,11390000,USGS,butte creek,temperature,min,8.1
+49,2026,butte creek,11390000,USGS,butte creek,temperature,mean,7.264285714285714
+49,2026,butte creek,11390000,USGS,butte creek,temperature,min,5.3
+50,2026,butte creek,11390000,USGS,butte creek,temperature,max,7.7
+50,2026,butte creek,11390000,USGS,butte creek,temperature,mean,6.15
+50,2026,butte creek,11390000,USGS,butte creek,temperature,min,4.4
