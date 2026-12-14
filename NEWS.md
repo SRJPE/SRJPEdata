@@ -1,4 +1,22 @@
 
+# SRJPEdata 2.1.0                                                                                                                                                                                                                                                                                                    
+Updates included in this minor update:  
+
+Data Updates
+
+- Adds 2026 Battle Creek redd data to `annual_adult`
+- Fixes issue introduced in 2.0.0 where 2 duplicate weeks existed for Yuba River in `weekly_juvenile_abundance_catch_data` (week 43 and 44 in 2026)
+- Updates RST, flow, and temperature data
+
+Logic Updates
+
+- No updates
+
+Documentation Updates
+
+- No updates
+
+
 # SRJPEdata 2.0.0                                                                                                                                                                    
                                                                                                                                                                                 
 Updates included in this major update:  
