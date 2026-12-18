@@ -1,3 +1,17 @@
+# SRJPEdata 2.2.0                                                                                                                                                                                                                                                                                                    
+Updates included in this minor update:  
+
+Data Updates
+
+- Updates RST, flow, and temperature data
+
+Logic Updates
+
+- No updates
+
+Documentation Updates
+
+- No updates
 
 # SRJPEdata 2.1.0                                                                                                                                                                                                                                                                                                    
 Updates included in this minor update:  
