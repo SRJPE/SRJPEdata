@@ -229,23 +229,41 @@ feather_tao_db_path <- here::here(
   "Feather River Flows Database.accdb"
 )
 
-feather_tao_db_raw <- system2(
-  "mdb-export",
-  args = c(
-    "-T",
-    shQuote("%Y-%m-%d %H:%M:%S"),
-    shQuote(feather_tao_db_path),
-    shQuote("Flow Data")
-  ),
-  stdout = TRUE
-)
+# mdb-export (mdbtools) is used on macOS; on Windows we instead go through the
+# native Microsoft Access ODBC driver via RODBC, since mdbtools isn't typically
+# available there.
+feather_tao_db <- if (identical(Sys.info()[["sysname"]], "Windows")) {
+  channel <- RODBC::odbcConnectAccess2007(feather_tao_db_path)
+  on.exit(RODBC::odbcClose(channel), add = TRUE)
 
-feather_tao_db <- readr::read_csv(
-  I(paste(feather_tao_db_raw, collapse = "\n")),
-  show_col_types = FALSE
-) |>
-  dplyr::filter(`Gauge/Station ID` == 3, !is.na(`Flow (CFS)`)) |>
-  dplyr::transmute(date = as.Date(Date), value = `Flow (CFS)`) |>
+  RODBC::sqlQuery(
+    channel,
+    "SELECT [Gauge/Station ID] AS gauge_station_id, [Flow (CFS)] AS flow_cfs, [Date] AS date FROM [Flow Data]",
+    stringsAsFactors = FALSE
+  ) |>
+    dplyr::filter(gauge_station_id == 3, !is.na(flow_cfs)) |>
+    dplyr::transmute(date = as.Date(date), value = flow_cfs)
+} else {
+  feather_tao_db_raw <- system2(
+    "mdb-export",
+    args = c(
+      "-T",
+      shQuote("%Y-%m-%d %H:%M:%S"),
+      shQuote(feather_tao_db_path),
+      shQuote("Flow Data")
+    ),
+    stdout = TRUE
+  )
+
+  readr::read_csv(
+    I(paste(feather_tao_db_raw, collapse = "\n")),
+    show_col_types = FALSE
+  ) |>
+    dplyr::filter(`Gauge/Station ID` == 3, !is.na(`Flow (CFS)`)) |>
+    dplyr::transmute(date = as.Date(Date), value = `Flow (CFS)`)
+}
+
+feather_tao_db <- feather_tao_db |>
   dplyr::filter(date > max(feather_tao_usgs$date)) |>
   dplyr::mutate(
     gage_agency = "DWR",
